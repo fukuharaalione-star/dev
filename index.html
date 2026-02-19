@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>飲み会カウントダウン | DRINK SESSION COUNTDOWN</title>
+  <style>
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #111111;
+      --text-primary: #ffffff;
+      --text-secondary: #888888;
+      --accent-green: #00ff5f;
+      --accent-yellow: #ffea00;
+      --nike-font: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #1a1a1a 0%, #000 70%);
+      color: var(--text-primary);
+      font-family: var(--nike-font);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 500px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .calendar-card {
+      background: linear-gradient(145deg, var(--bg-secondary) 0%, #050505 60%, var(--bg-secondary) 100%);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.9);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .calendar-card.flip-effect {
+      animation: pageFlip 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+
+    @keyframes pageFlip {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(-10deg) translateY(-20px) scale(0.95); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    /* ブランドヘッダー */
+    .brand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--text-secondary);
+      border-bottom: 2px solid #333;
+      padding-bottom: 15px;
+    }
+
+    .brand-logo {
+      font-weight: 800;
+      color: var(--text-primary);
+      font-style: italic;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 15px var(--accent-green);
+    }
+
+    /* メインカウンター */
+    .counter-section {
+      text-align: center;
+      margin: 40px 0;
+      perspective: 1000px;
+    }
+
+    .countdown-label {
+      display: block;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-weight: 600;
+    }
+
+    .days-counter {
+      font-size: clamp(5rem, 18vw, 9rem);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.05em;
+      line-height: 0.8;
+      position: relative;
+      display: inline-block;
+      animation: slideUpFade 1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      opacity: 0;
+      transform: translateY(50px);
+      text-shadow: 4px 4px 0px #333;
+    }
+
+    .days-counter::after {
+      content: attr(data-number);
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--accent-green);
+      z-index: -1;
+      opacity: 0.6;
+    }
+
+    .counter-label {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-top: 15px;
+      animation: fadeIn 1.5s ease-out 0.5s forwards;
+      opacity: 0;
+      letter-spacing: 0.1em;
+    }
+
+    /* ページめくりエリア */
+    .page-flip-area {
+      margin: 30px 0;
+      height: 120px;
+      perspective: 1200px;
+      position: relative;
+    }
+
+    .calendar-page {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #1a1a1a 0%, #0a0a0a 70%, #151515 100%);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      position: relative;
+      transform-origin: left center;
+      transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .calendar-page.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .page-date {
+      color: #ccc;
+      font-weight: 600;
+    }
+
+    .page-status {
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 9px;
+      background: rgba(0, 255, 95, 0.1);
+    }
+
+    .page-message {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #ddd;
+    }
+
+    .page-message strong {
+      color: var(--accent-green);
+    }
+
+    /* プログレスバー */
+    .progress-section {
+      margin: 25px 0;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: #222;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-yellow));
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 255, 95, 0.5);
+      transition: width 0.6s ease-out;
+      width: 0%;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* 最終日エフェクト */
+    .final-day-glow {
+      position: absolute;
+      inset: -20px;
+      background: radial-gradient(circle, rgba(0, 255, 95, 0.3) 0%, transparent 70%);
+      border-radius: 50px;
+      opacity: 0;
+      transition: opacity 1s ease-out;
+      pointer-events: none;
+    }
+
+    .final-day .final-day-glow {
+      opacity: 1;
+      animation: finalPulse 2s infinite ease-in-out;
+    }
+
+    .final-day .days-counter {
+      color: var(--accent-green);
+      text-shadow: 0 0 30px rgba(0, 255, 95, 0.5);
+    }
+
+    .celebration-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid var(--accent-yellow);
+      color: var(--accent-yellow);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      display: none;
+    }
+
+    .final-day .celebration-badge {
+      display: block;
+      animation: badgeBounce 1s infinite ease-in-out;
+    }
+
+    /* 紙吹雪キャンバス */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+    }
+
+    .final-day #confetti-canvas {
+      display: block;
+    }
+
+    /* アニメーション定義 */
+    @keyframes slideUpFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes finalPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.8; }
+    }
+
+    @keyframes badgeBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* レスポンシブ対応 */
+    @media (max-width: 480px) {
+      .main-container {
+        padding: 15px;
+      }
+      .calendar-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="main-container">
+    <div class="calendar-card" id="mainCard">
+      <div class="final-day-glow"></div>
+      <div class="celebration-badge">🎉 本日開催 🎉</div>
+
+      <div class="brand-header">
+        <span class="brand-logo">DRINK SESSION</span>
+        <div class="brand-dot"></div>
+        <span>03.07.2025</span>
+      </div>
+
+      <div class="counter-section">
+        <span class="countdown-label">飲み会まで</span>
+        <div class="days-counter" id="daysCounter" data-number="0">0</div>
+        <span class="counter-label" id="counterLabel">日</span>
+      </div>
+
+      <div class="page-flip-area">
+        <div class="calendar-page" id="calendarPage">
+          <div class="page-header">
+            <div class="page-date" id="pageDate">2025.00.00</div>
+            <div class="page-status" id="pageStatus">LOADING</div>
+          </div>
+          <div class="page-message" id="pageMessage">
+            準備中...
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-labels">
+          <span>開始</span>
+          <span>本番</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 設定エリア（3月7日に変更済み）
+    // ==========================================
+    
+    const TARGET_DATE = new Date('2025-03-07T19:00:00');
+    const START_DATE = new Date('2025-02-01');
+
+    // 残り日数に応じたメッセージ
+    const getDailyMessage = (days) => {
+      if (days > 14) return "カウントダウン開始！<br><strong>飲み会</strong>まで楽しみに待とう。";
+      if (days > 10) return "まだ時間はある。<br><strong>体調管理</strong>をしっかりと。";
+      if (days === 7) return "あと<strong>ちょうど1週間</strong>！<br>ワクワクしてきた？";
+      if (days > 5) return "飲み会まであと少し。<br><strong>話題のネタ</strong>を集めておこう。";
+      if (days === 3) return "いよいよ<strong>あと3日</strong>。<br>仕事も早めに片付けよう。";
+      if (days === 2) return "<strong>明後日</strong>は本番。<br>準備は万端？";
+      if (days === 1) return "<strong>明日</strong>がついにその日。<br>今日は早く寝て備えよう！";
+      if (days === 0) return "<strong>今日が本番！</strong><br>最高の夜にしよう🍻";
+      return "飲み会は終了しました。<br>お疲れ様でした！";
+    };
+
+    // DOM要素
+    const daysCounterEl = document.getElementById('daysCounter');
+    const counterLabelEl = document.getElementById('counterLabel');
+    const pageDateEl = document.getElementById('pageDate');
+    const pageStatusEl = document.getElementById('pageStatus');
+    const pageMessageEl = document.getElementById('pageMessage');
+    const progressFillEl = document.getElementById('progressFill');
+    const mainCardEl = document.getElementById('mainCard');
+    const calendarPageEl = document.getElementById('calendarPage');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+
+    // ユーティリティ関数
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}.${month}.${day}`;
+    }
+
+    function calculateDaysLeft() {
+      const today = new Date();
+      const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const targetDate = new Date(TARGET_DATE.getFullYear(), TARGET_DATE.getMonth(), TARGET_DATE.getDate());
+      
+      const diffTime = targetDate - todayDate;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      return diffDays >= 0 ? diffDays : 0;
+    }
+
+    function calculateProgress() {
+      const today = new Date();
+      const totalDays = Math.ceil((TARGET_DATE - START_DATE) / (1000 * 60 * 60 * 24));
+      const elapsedDays = Math.ceil((today - START_DATE) / (1000 * 60 * 60 * 24));
+      
+      return Math.min(Math.max(elapsedDays / totalDays * 100, 0), 100);
+    }
+
+    // 紙吹雪エフェクト
+    function startConfetti() {
+      const ctx = confettiCanvas.getContext('2d');
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#00ff5f', '#ffea00', '#ff6b6b', '#4ecdc4', '#ffffff'];
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * confettiCanvas.width;
+          this.y = -10;
+          this.size = Math.random() * 8 + 4;
+          this.speedY = Math.random() * 3 + 2;
+          this.speedX = Math.random() * 2 - 1;
+          this.color = colors[Math.floor(Math.random() * colors.length)];
+          this.rotation = Math.random() * 360;
+          this.rotationSpeed = Math.random() * 5 - 2.5;
+        }
+
+        update() {
+          this.y += this.speedY;
+          this.x += this.speedX;
+          this.rotation += this.rotationSpeed;
+          
+          if (this.y > confettiCanvas.height) {
+            this.y = -10;
+            this.x = Math.random() * confettiCanvas.width;
+          }
+        }
+
+        draw() {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation * Math.PI / 180);
+          ctx.fillStyle = this.color;
+          ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+          ctx.restore();
+        }
+      }
+
+      for (let i = 0; i < 100; i++) {
+        particles.push(new Particle());
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        particles.forEach(particle => {
+          particle.update();
+          particle.draw();
+        });
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // ページめくりアニメーション
+    function triggerPageFlip() {
+      const lastVisit = localStorage.getItem('lastVisitDate');
+      const today = formatDate(new Date());
+      
+      if (lastVisit && lastVisit !== today) {
+        mainCardEl.classList.add('flip-effect');
+        setTimeout(() => {
+          mainCardEl.classList.remove('flip-effect');
+        }, 800);
+      }
+      
+      localStorage.setItem('lastVisitDate', today);
+    }
+
+    // メイン更新関数
+    function updateCalendar() {
+      const today = new Date();
+      const daysLeft = calculateDaysLeft();
+      const progress = calculateProgress();
+
+      // カウンター更新
+      daysCounterEl.textContent = daysLeft;
+      daysCounterEl.setAttribute('data-number', daysLeft);
+
+      // ラベル更新
+      if (daysLeft === 0) {
+        counterLabelEl.textContent = '本日開催！';
+        mainCardEl.classList.add('final-day');
+        startConfetti();
+        pageStatusEl.textContent = '当日';
+      } else {
+        counterLabelEl.textContent = '日';
+        pageStatusEl.textContent = `残り${daysLeft}日`;
+      }
+
+      // ページ情報更新
+      pageDateEl.textContent = formatDate(today);
+      pageMessageEl.innerHTML = getDailyMessage(daysLeft);
+
+      // プログレスバー更新
+      progressFillEl.style.width = `${progress}%`;
+
+      // ページめくり
+      triggerPageFlip();
+    }
+
+    // 初期化
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCalendar();
+      
+      // リサイズ対応
+      window.addEventListener('resize', () => {
+        if (confettiCanvas.getContext) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
